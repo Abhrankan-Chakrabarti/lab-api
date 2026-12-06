@@ -134,9 +134,7 @@ pub async fn spdm_demo_handler(Query(params): Query<SpdmDemoQuery>) -> impl Into
     }
 }
 
-pub async fn stverify_demo_handler(
-    Query(params): Query<StverifyDemoRequest>,
-) -> impl IntoResponse {
+pub async fn stverify_demo_handler(Query(params): Query<StverifyDemoRequest>) -> impl IntoResponse {
     let payload_text = params
         .payload
         .filter(|s| !s.is_empty())

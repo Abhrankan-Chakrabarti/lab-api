@@ -508,7 +508,10 @@ fn api_router() -> Router {
         .route("/v1/catalan/:n", get(catalan_handler))
         // Sovereign AI Zero-Trust live demos (spdm-attest + stverify).
         .route("/v1/security/spdm-demo", get(security::spdm_demo_handler))
-        .route("/v1/security/stverify-demo", get(security::stverify_demo_handler))
+        .route(
+            "/v1/security/stverify-demo",
+            get(security::stverify_demo_handler),
+        )
 }
 
 /// Build the School database portal.
