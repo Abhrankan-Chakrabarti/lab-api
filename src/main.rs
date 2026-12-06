@@ -7,6 +7,7 @@ use tower_http::services::ServeDir;
 
 mod factor;
 mod prime;
+mod security;
 
 use factor::{divisor_count, divisor_sum, divisors, factorise, mobius, totient, MAX_FACTOR_N};
 use prime::{
@@ -505,6 +506,9 @@ fn api_router() -> Router {
         .route("/v1/math/divisors/:n", get(divisors_handler))
         // Backward-compatible alias.
         .route("/v1/catalan/:n", get(catalan_handler))
+        // Sovereign AI Zero-Trust live demos (spdm-attest + stverify).
+        .route("/v1/security/spdm-demo", get(security::spdm_demo_handler))
+        .route("/v1/security/stverify-demo", get(security::stverify_demo_handler))
 }
 
 /// Build the School database portal.
