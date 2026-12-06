@@ -186,3 +186,91 @@ pub async fn stverify_demo_handler(Query(params): Query<StverifyDemoRequest>) ->
         }),
     )
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use axum::{body::to_bytes, body::Body, http::Request, routing::get, Router};
+    use tower::ServiceExt;
+
+    fn security_test_app() -> Router {
+        Router::new()
+            .route("/v1/security/spdm-demo", get(spdm_demo_handler))
+            .route("/v1/security/stverify-demo", get(stverify_demo_handler))
+    }
+
+    #[tokio::test]
+    async fn spdm_demo_valid_attestation_succeeds() {
+        let resp = security_test_app()
+            .oneshot(
+                Request::builder()
+                    .uri("/v1/security/spdm-demo")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::OK);
+        let body = to_bytes(resp.into_body(), usize::MAX).await.unwrap();
+        let json: serde_json::Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(json["tamper_simulated"], false);
+        assert_eq!(json["report"]["success"], true);
+        assert_eq!(json["report"]["nonce_verified"], true);
+        assert_eq!(json["report"]["signature_verified"], true);
+        assert_eq!(json["report"]["cert_chain_verified"], true);
+    }
+
+    #[tokio::test]
+    async fn spdm_demo_tampered_golden_fails_attestation() {
+        let resp = security_test_app()
+            .oneshot(
+                Request::builder()
+                    .uri("/v1/security/spdm-demo?tamper=true")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::OK);
+        let body = to_bytes(resp.into_body(), usize::MAX).await.unwrap();
+        let json: serde_json::Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(json["tamper_simulated"], true);
+        assert_eq!(json["report"]["success"], false);
+    }
+
+    #[tokio::test]
+    async fn stverify_demo_valid_shard_succeeds() {
+        let resp = security_test_app()
+            .oneshot(
+                Request::builder()
+                    .uri("/v1/security/stverify-demo")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::OK);
+        let body = to_bytes(resp.into_body(), usize::MAX).await.unwrap();
+        let json: serde_json::Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(json["verified"], true);
+        assert_eq!(json["tamper_simulated"], false);
+    }
+
+    #[tokio::test]
+    async fn stverify_demo_tampered_shard_fails() {
+        let resp = security_test_app()
+            .oneshot(
+                Request::builder()
+                    .uri("/v1/security/stverify-demo?tamper=true")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::OK);
+        let body = to_bytes(resp.into_body(), usize::MAX).await.unwrap();
+        let json: serde_json::Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(json["verified"], false);
+        assert_eq!(json["tamper_simulated"], true);
+    }
+}
