@@ -900,6 +900,18 @@ curl -sS -u 'adminuser:password' \
   'https://abhrankan.duckdns.org/school/api/admin/tables/II_A/students/1001'
 ```
 
+### Security Live Demos (`spdm-attest` & `stverify`)
+
+```bash
+# Live PCIe DOE loopback + ECDSA P-384 hardware attestation demo
+curl -sS https://abhrankan.duckdns.org/api/v1/security/spdm-demo
+curl -sS 'https://abhrankan.duckdns.org/api/v1/security/spdm-demo?tamper=true'
+
+# Live Ed25519 + SHA-256 .safetensors manifest signing & verification demo
+curl -sS https://abhrankan.duckdns.org/api/v1/security/stverify-demo
+curl -sS 'https://abhrankan.duckdns.org/api/v1/security/stverify-demo?tamper=true'
+```
+
 ### Local debugging
 
 ```bash
@@ -914,7 +926,7 @@ Local calls bypass Nginx auth; use only on the host.
 
 - This API is intentionally small and stable.
 - No additional endpoints should be added without a matching documentation update.
-- The current contract covers: health, public metadata, math routes, authenticated snapshot, and the separate read-only School API under `/school/`.
+- The current contract covers: health, public metadata, math routes, security live demos (`/v1/security/*`), authenticated snapshot, and the separate read-only School API under `/school/`.
 - If the service is extended later, update this document in the same change.
 
 This is the current canonical API contract for the service.
