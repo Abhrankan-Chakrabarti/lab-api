@@ -1311,9 +1311,9 @@ dependencies = [
 
 [[package]]
 name = "spdm-attest"
-version = "0.2.0"
+version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "63c41c24284496e14bb6413d18d53ce8f5db1b611e1e550777fcfab3dfdb7859"
+checksum = "2f470699df77177180c0db4678ca1842e852f21053f08ae4cc2ef6dcfc08bd40"
 dependencies = [
  "byteorder",
  "clap",
